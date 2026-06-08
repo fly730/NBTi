@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>NBti NB动物人格测试</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', sans-serif;
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #2c3e50;
+        }
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: rgba(255,255,255,0.92);
+            border-radius: 30px;
+            padding: 25px 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+        }
+        h1 {
+            text-align: center;
+            font-size: 34px;
+            font-weight: 900;
+            color: #e74c3c;
+            margin-bottom: 5px;
+            text-shadow: 2px 2px 0 rgba(0,0,0,0.08);
+        }
+        .subtitle {
+            text-align: center;
+            color: #7f8c8d;
+            margin-bottom: 25px;
+            font-size: 14px;
+            letter-spacing: 1px;
+        }
+        .question-card {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.03);
+            border: 2px solid transparent;
+            transition: all 0.2s;
+        }
+        .question-num {
+            font-weight: 700;
+            color: #e67e22;
+            font-size: 13px;
+            margin-bottom: 5px;
+        }
+        .question-text {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+        .option-label {
+            display: block;
+            padding: 12px 15px;
+            margin: 8px 0;
+            background: #f8f9fa;
+            border-radius: 15px;
+            cursor: pointer;
+            border: 2px solid #f1f2f6;
+            transition: 0.2s;
+            font-size: 14px;
+            user-select: none;
+        }
+        .option-label:hover {
+            background: #fff3e0;
+            border-color: #ff9f43;
+        }
+        .option-label input { display: none; }
+        .option-label.selected {
+            background: #ffe0b2;
+            border-color: #ff6b6b;
+            font-weight: 600;
+        }
+        .submit-btn {
+            width: 100%;
+            padding: 16px;
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 20px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 20px;
+            box-shadow: 0 10px 20px rgba(255,107,107,0.3);
+            transition: 0.2s;
+            display: none;
+        }
+        .submit-btn:hover {
+            background: #e55a5a;
+            transform: translateY(-2px);
+        }
+        .result-section {
+            display: none;
+            text-align: center;
+            padding: 10px 0 20px;
+        }
+        .result-character {
+            font-size: 30px;
+            font-weight: 900;
+            margin-bottom: 5px;
+        }
+        .result-type {
+            font-size: 18px;
+            color: #555;
+            margin-bottom: 18px;
+        }
+        .result-img {
+            width: 200px;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 20px;
+            border: 4px solid #ff9f43;
+            margin: 0 auto 18px;
+            display: block;
+            background: #ffe0b2;
+        }
+        .rarity-badge {
+            display: inline-block;
+            background: #f1c40f;
+            padding: 6px 20px;
+            border-radius: 25px;
+            font-weight: 700;
+            font-size: 14px;
+            color: #2c3e50;
+            margin-bottom: 18px;
+        }
+        .quote {
+            font-size: 18px;
+            font-style: italic;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            line-height: 1.6;
+            padding: 0 10px;
+        }
+        .description {
+            text-align: left;
+            background: #f8f9fa;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 25px;
+            line-height: 1.8;
+            font-size: 15px;
+            color: #2c3e50;
+            box-shadow: inset 0 2px 8px rgba(0,0,0,0.02);
+        }
+        .retest-btn {
+            background: #2c3e50;
+            color: white;
+            border: none;
+            padding: 12px 35px;
+            border-radius: 30px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .retest-btn:hover {
+            background: #1e2b38;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #aaa;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+<div class="container" id="app">
+    <h1>🧨 NBti</h1>
+    <div class="subtitle">NB动物人格测试</div>
+
+    <!-- 题目区域 -->
+    <div id="questions-container"></div>
+
+    <!-- 提交按钮 -->
+    <button class="submit-btn" id="submitBtn" onclick="calculateResult()">🔮 揭示我的NB动物人格</button>
+
+    <!-- 结果区域 -->
+    <div class="result-section" id="resultSection">
+        <div class="result-character" id="resultCharacter"></div>
+        <div class="result-type" id="resultType"></div>
+        <img class="result-img" id="resultImage" src="" alt="角色形象">
+        <div class="rarity-badge" id="resultRarity"></div>
+        <div class="quote" id="resultQuote"></div>
+        <div class="description" id="resultDescription"></div>
+        <button class="retest-btn" onclick="location.reload()">↺ 再测一次</button>
+    </div>
+
+    <div class="footer">对，没错，人格都是动物来着</div>
+</div>
+
+<script>
+    // ========== 题目数据 ==========
+    const questions = [
+        { id: 1, text: "你走在路上突然被外星人抓走，你的第一反应？", options: [{ label: "A", text: "太好了，终于有人采访我了，先问他们母星房价", dim: "E" }, { label: "B", text: "完蛋，我家的猫还没喂，能不能先放我回去五分钟", dim: "I" }] },
+        { id: 2, text: "上帝给你一个按钮，按下去全地球的人都会听到你此刻的想法，你？", options: [{ label: "A", text: "立刻按，然后开始即兴脱口秀", dim: "E" }, { label: "B", text: "藏到枕头底下，用胶带缠三圈，再压上一本字典", dim: "I" }] },
+        { id: 3, text: "你的灵魂突然附身到一棵树里，你希望自己是？", options: [{ label: "A", text: "广场正中央那棵许愿树，天天有人围着你拍照", dim: "E" }, { label: "B", text: "深山老林里一棵没人知道的树，安静地长个几百年", dim: "I" }] },
+        { id: 4, text: "如果有一个人生剧本，你翻开一看，自己第二幕出场时间长达三小时，你？", options: [{ label: "A", text: "太棒了，立刻开始背台词，设计走位", dim: "E" }, { label: "B", text: "翻到最后一页找自己的戏份：哦，第六幕有一句“下雨了”，满意", dim: "I" }] },
+        { id: 5, text: "朋友说“我们来玩真心话大冒险”，你内心的真实想法是？", options: [{ label: "A", text: "真心话！大冒险！一起上！今晚不把秘密掏空谁也别想走", dim: "E" }, { label: "B", text: "地球能不能在这一刻立刻裂开一条缝把我吞进去", dim: "I" }] },
+        { id: 6, text: "你获得了一个超能力：打一个响指，就能让全世界暂停，只有你能动。你会？", options: [{ label: "A", text: "挨个给每个人摆个搞笑姿势，然后恢复看大家反应", dim: "E" }, { label: "B", text: "先睡三天", dim: "I" }] },
+        { id: 7, text: "如果人可以光合作用，你的第一反应是？", options: [{ label: "A", text: "算一下每个月能省多少饭钱，几年后能不能提前退休", dim: "S" }, { label: "B", text: "那我从此就是一棵会走路的树了，哲学意义是什么", dim: "N" }] },
+        { id: 8, text: "你捡到一个神灯，精灵说可以实现一个愿望，但要你当场想清楚。你脱口而出？", options: [{ label: "A", text: "给我一张永远刷不完的银行卡", dim: "S" }, { label: "B", text: "让所有人类永远无法撒谎", dim: "N" }] },
+        { id: 9, text: "你面前有一碗米饭，你看着它，脑海里浮现的是？", options: [{ label: "A", text: "这一碗大概200克，含有碳水56克，需要跑40分钟消耗", dim: "S" }, { label: "B", text: "每一粒米里都藏着一个太阳和一个季节，它们是时间的标本", dim: "N" }] },
+        { id: 10, text: "你的大脑突然变成一部手机，你觉得自己会先看哪个App？", options: [{ label: "A", text: "股票/银行/记账本", dim: "S" }, { label: "B", text: "天文望远镜/哲学百科/人类简史", dim: "N" }] },
+        { id: 11, text: "有人告诉你，你这一生可以问一个问题并得到真相。你问？", options: [{ label: "A", text: "下一期彩票号码是什么", dim: "S" }, { label: "B", text: "宇宙的尽头到底有没有收费站", dim: "N" }] },
+        { id: 12, text: "你死后在奈何桥，孟婆给你递汤，你说？", options: [{ label: "A", text: "阿姨，这汤嘌呤高吗？", dim: "S" }, { label: "B", text: "喝完它，我的前世记忆就格式化了吗？那“我”还是“我”吗？", dim: "N" }] },
+        { id: 13, text: "你的好朋友跟你说“我要去火星种土豆了”，你第一反应？", options: [{ label: "A", text: "火星土壤pH值你测过吗？种土豆氮磷钾比例算了吗", dim: "T" }, { label: "B", text: "我会想你的。记得带张我的照片，放在土豆旁边", dim: "F" }] },
+        { id: 14, text: "你看到一只猫站在窗台上，用一种很深邃的眼神看着远方，你想？", options: [{ label: "A", text: "它只是在计算跳下去的最小动能和落地角度", dim: "T" }, { label: "B", text: "它在回忆前世。它的眼神里有一个宇宙的悲伤", dim: "F" }] },
+        { id: 15, text: "你变成了一台冰箱，你希望自己？", options: [{ label: "A", text: "制冷效率行业第一，分区合理，保鲜力满分", dim: "T" }, { label: "B", text: "每当有人打开我，就自动放一首安慰人的歌，里面还塞满免费的巧克力", dim: "F" }] },
+        { id: 16, text: "你的泪腺突然和Wi-Fi信号绑定，信号越好你越想哭。你？", options: [{ label: "A", text: "立刻排查所有路由器位置，规划家里信号盲区避难路线", dim: "T" }, { label: "B", text: "坐在路由器旁边狠狠哭了一场，然后给前任发消息说“网不错”", dim: "F" }] },
+        { id: 17, text: "你参加自己的葬礼（灵魂形态），听到别人评价你，你最不想听到哪句？", options: [{ label: "A", text: "他这人，逻辑不错但不太近人情", dim: "T" }, { label: "B", text: "她人太好了，好到让人心疼", dim: "F" }] },
+        { id: 18, text: "你被困在一个只有解逻辑题才能逃出的密室，门口却放着你最爱的人的哭泣声，你会？", options: [{ label: "A", text: "冷静解题，时间不等人", dim: "T" }, { label: "B", text: "对着门缝喊：“别哭了！我马上就出来！你再坚持一下！”", dim: "F" }] },
+        { id: 19, text: "你预知到自己下周三下午3点17分会打翻一杯咖啡，你？", options: [{ label: "A", text: "在日历上标注“3:15远离咖啡”，并准备一套备用衣服", dim: "J" }, { label: "B", text: "到了周三下午3:16分，端起咖啡，静静等待命运的到来", dim: "P" }] },
+        { id: 20, text: "你的大脑突然变成了一间房，它更接近？", options: [{ label: "A", text: "宜家样板间，所有东西分类摆放，标签清晰", dim: "J" }, { label: "B", text: "霍格沃茨的有求必应屋，里面堆满了千奇百怪的东西，只有你自己知道东西在哪", dim: "P" }] },
+        { id: 21, text: "如果你的人生是一份PPT，它会是？", options: [{ label: "A", text: "30页，有目录、转场动画、数据图表，结尾页还有Q&A环节", dim: "J" }, { label: "B", text: "3页，标题是“随便活活”，正文是一张海鸥表情包", dim: "P" }] },
+        { id: 22, text: "宇宙给你发了一条超长语音，整整59秒，你？", options: [{ label: "A", text: "点开，认真听完，做笔记，提炼要点", dim: "J" }, { label: "B", text: "转文字，转完发现是乱码，算了，宇宙应该也没什么正经事", dim: "P" }] },
+        { id: 23, text: "你即将被发射到一个荒岛，只能带一个东西，你？", options: [{ label: "A", text: "一个提前打包好的荒野求生30件套", dim: "J" }, { label: "B", text: "一个MP3，里面存着500首周杰伦的歌", dim: "P" }] },
+        { id: 24, text: "明天就是世界末日了，今晚你？", options: [{ label: "A", text: "拿出遗愿清单，开始逐个划掉，有条不紊", dim: "J" }, { label: "B", text: "躺在屋顶看星星，心想：终于不用还花呗了", dim: "P" }] }
+    ];
+
+    // ========== 结果数据（图片链接请自行替换） ==========
+    const results = {
+        "INTJ": {
+            character: "幕后黑猫",
+            rarity: "ssr传说级",
+            percentage: "1.5%",
+            quote: "我不是高冷，只是我的脑内弹幕太密，来不及说出口。",
+            description: "你是人群中的“隐藏大脑”。平时不声不响，其实早在心里把所有可能性推演了一遍。你讨厌无效率的闲聊，更讨厌蠢人。但你并非冷酷，只是觉得解释太累。如果世界是一部悬疑片，你就是那个早已看穿结局、却依然陪着大家演完的幕后玩家。",
+            image: "https://fly730.github.io/NBTi/3mhhm.png"
+        },
+        "INTP": {
+            character: "三体树懒",
+            rarity: "ssr传说级",
+            percentage: "2%",
+            quote: "拖延是因为我在等一个完美的解题角度。",
+            description: "你的大脑是一个永不停机的宇宙模拟器。别人在地上捡硬币，你在思考空间曲率引擎。拖延症？那不过是思维在后台处理数据。你看起来慢，实际上是在等所有条件就位后的一次完美出手。朋友总以为你在发呆，其实你已经顺便解决了三个哲学悖论。",
+            image: "https://fly730.github.io/NBTi/4stsl.png"
+        },
+        "ENTJ": {
+            character: "西装藏獒",
+            rarity: "s稀有级",
+            percentage: "8%",
+            quote: "我不想当领导，但你们做得实在太慢了。",
+            description: "天生的指挥官，气场强到连呼吸都像在下达 KPI。你享受掌控感，看不惯拖泥带水。你的口头禅是“效率呢？”，你的温柔方式是“我帮你把路铺好了，你跑快点就行”。别人觉得你强势，但你只是真诚地认为：既然我能搞定，干嘛要浪费时间。",
+            image: "https://fly730.github.io/NBTi/1xzza.png"
+        },
+        "ENTP": {
+            character: "辩论二哈",
+            rarity: "s稀有级",
+            percentage: "9%",
+            quote: "我不同意你说的，但我誓死捍卫把你怼哭的权利。",
+            description: "你活着就是为了智力交锋。观点可以一天变三次，但气势绝对不能输。你拆家不是因为精力旺盛，而是大脑跑得太快身体跟不上。你享受把别人说得哑口无言，然后自己再帮对方找个台阶下。最可怕的是：你吵架时逻辑还真的自洽。",
+            image: "https://fly730.github.io/NBTi/2bleh.png"
+        },
+        "INFJ": {
+            character: "深夜电台狐狸",
+            rarity: "ssr传说级",
+            percentage: "1%",
+            quote: "你什么都不用说，我懂。",
+            description: "你是行走的读心者，共情力突破天际。别人刚开口说第一句，你已经看到了对方内心深处的伤口。你温柔，却有着无法动摇的信念；你安静，却能在关键时刻说出最精准的安慰。你像深夜电台，总在别人最需要的时候发出温暖的电波，然后深藏功与名。",
+            image: "https://fly730.github.io/NBTi/7sydthl.png"
+        },
+        "INFP": {
+            character: "泪眼诗人水母",
+            rarity: "ssr传说级",
+            percentage: "2%",
+            quote: "世界太吵，我想给每一条河流取一个温暖的名字。",
+            description: "你的内心是一个装满星辰和诗歌的水晶球。你对美和意义有着近乎偏执的追求，现实世界有时让你透不过气。你容易掉眼泪，但那不是脆弱，是灵魂对世界的敏感度太高。你用理想主义为自己打造了一座灯塔，虽然偶尔孤独，但从未熄灭过那束光。",
+            image: "https://fly730.github.io/NBTi/8lysrsm.png"
+        },
+        "ENFJ": {
+            character: "居委会独角兽",
+            rarity: "sr史诗级",
+            percentage: "5%",
+            quote: "你先吃，我看着你吃，你开心我就饱了。",
+            description: "你是自带柔光滤镜的治愈系王者。你的牛逼之处在于：把照顾别人的情绪变成了一种本能，且从不内耗。你享受让身边人变得更好的过程，就像一个永远在线的充电站。偶尔你也需要为自己充充电，但只要能听到一声“谢谢你”，你就满血复活了。",
+            image: "https://fly730.github.io/NBTi/5jwhdjs.png"
+        },
+        "ENFP": {
+            character: "花衬衫海鸥",
+            rarity: "sr史诗级",
+            percentage: "7%",
+            quote: "我的人生计划就是没有计划！但每一步都有惊喜！",
+            description: "你是行走的多巴胺喷射器。社交对你来说不是耗电，是充电。你对世界充满好奇，脑子里永远有十七个计划同时进行，虽然可能大部分只进行到一半。但那又怎样？快乐是你的第一生产力，你相信一切偶然都是隐藏的礼物。i 人遇到你就像被阳光照到，一边想躲一边又被吸引。",
+            image: "https://fly730.github.io/NBTi/6hcsho.png"
+        },
+        "ISTJ": {
+            character: "工位卡皮巴拉",
+            rarity: "r常见级",
+            percentage: "11%",
+            quote: "截止日期前3天交，不是卷，是流程本该如此。",
+            description: "你是秩序世界的定海神针。情绪稳定得像一台永远不会蓝屏的电脑，任何混乱到你手里都会被默默理顺。你不爱吹嘘，但交付的结果永远超出预期。有人说你无聊，那是他们不懂：在不确定的世界里，你的靠谱就是最稀缺的牛逼。",
+            image: "https://fly730.github.io/NBTi/11gwkpbl.png"
+        },
+        "ISFJ": {
+            character: "织毛衣大象",
+            rarity: "r常见级",
+            percentage: "10%",
+            quote: "我不说爱你，但你咳嗽一声，热水的温度刚刚好。",
+            description: "你的温柔是一种巨大的力量。你很少说漂亮话，但你会记住所有人的口味、过敏源和生日。你用行动编织了一张安全网，罩住了每一个你在乎的人。有时候你被当成理所当然的背景板，但只要世界少了你，所有人都会突然发现：那把永远刚好温度的热水壶，再也没人添水了。",
+            image: "https://fly730.github.io/NBTi/12zmydx.png"
+        },
+        "ESTJ": {
+            character: "开会大鹅",
+            rarity: "s稀有级",
+            percentage: "9%",
+            quote: "别跟我说感觉，拿数据说话！钉钉流程为什么还没审批？",
+            description: "你是效率之神在人间的化身。你的世界里，所有事情都应该有流程、有节点、有负责人。你催促不是因为急躁，而是觉得拖延是对生命的浪费。别人可能觉得你有点“凶”，但那只是你发动机轰鸣时的正常声音。没了你，团队至少落后一半进度。",
+            image: "https://fly730.github.io/NBTi/9khde.png"
+        },
+        "ESFJ": {
+            character: "发糖喜鹊",
+            rarity: "r常见级",
+            percentage: "13%",
+            quote: "你放心，菜一定够，红包心意到了就行，阿姨的事就是我的事！",
+            description: "你是人际关系里的万能胶。有你在的地方，冷场是不可能的，散架是更不可能的。你享受张罗，享受被人需要的感觉。你的手机通讯录就是一本社区黄页，谁家有事第一个想到的都是你。你累吗？或许吧，但看到大家热闹的样子，你觉得值。",
+            image: "https://fly730.github.io/NBTi/10ftxq.png"
+        },
+        "ISTP": {
+            character: "修车厂猫",
+            rarity: "sr史诗级",
+            percentage: "6%",
+            quote: "别慌，给我10分钟和一卷胶带。",
+            description: "你是现实版的“万磁王”——什么都能修，什么都会装。你话少，是因为动手比说话快。危机时刻别人在尖叫，你已经在拿工具了。你的冷静不是装出来的，而是你对物理世界的掌控力带来的自信。你觉得一切故障都有解决方案，如果还没有，那只是胶带没缠够。",
+            image: "https://fly730.github.io/NBTi/15xccm.png"
+        },
+        "ISFP": {
+            character: "涂鸦墙浣熊",
+            rarity: "sr史诗级",
+            percentage: "5%",
+            quote: "丑？那是你审美不行。这是情绪，你仔细品。",
+            description: "你活在自己的美学宇宙里，外界的规则和标准对你来说只是参考，甚至可以完全不理。你擅长用颜色、形状、声音来表达那些说不清的情绪。别人觉得你有点怪，但那只是因为他们用的是肉眼，而你在用毛孔感受世界。你的作品不需要所有人懂，懂的人自然会停下脚步。",
+            image: "https://fly730.github.io/NBTi/tyqhx.png"
+        },
+        "ESTP": {
+            character: "蹦极吉娃娃",
+            rarity: "s稀有级",
+            percentage: "8%",
+            quote: "风险？那叫刺激！你先跳？不，还是我先来吧。",
+            description: "你是肾上腺素本腺。你的人生字典里没有“怂”字，只有“玩得更野”。危机？那是你兴奋的来源。你反应极快，胆子极大，在别人还没反应过来的时候已经冲出去三圈了。偶尔翻车？不重要，爬起来拍拍土，又是一条好汉。你信奉：人生苦短，必须刺激。",
+            image: "https://fly730.github.io/NBTi/13bjjww.png"
+        },
+        "ESFP": {
+            character: "舞台中央鹦鹉",
+            rarity: "r常见级",
+            percentage: "12%",
+            quote: "先跳舞！全场消费由赵公子买单！",
+            description: "你是天生的氛围制造机。只要有你在，冷场这种词就不存在。你活在当下，享受每一个目光交汇的瞬间。你的快乐是传染性的，你的笑声能穿透整个房间。有人觉得你太嗨，但那是他们没体验过：把烦恼抛到脑后，先跳一支舞的感觉有多爽。",
+            image: "https://fly730.github.io/NBTi/14wtzyyw.png"
+        }
+    };
+
+    // 用户选择数组
+    const userChoices = new Array(24).fill(null);
+
+    // 渲染题目
+    const container = document.getElementById('questions-container');
+    questions.forEach((q, idx) => {
+        const card = document.createElement('div');
+        card.className = 'question-card';
+        card.innerHTML = `<div class="question-num">第 ${idx+1} 题</div>
+                          <div class="question-text">${q.text}</div>`;
+        q.options.forEach(opt => {
+            const label = document.createElement('label');
+            label.className = 'option-label';
+            label.innerHTML = `${opt.label}. ${opt.text}`;
+            label.addEventListener('click', function(e) {
+                card.querySelectorAll('.option-label').forEach(l => l.classList.remove('selected'));
+                this.classList.add('selected');
+                userChoices[idx] = opt.dim;
+                checkAllAnswered();
+            });
+            card.appendChild(label);
+        });
+        container.appendChild(card);
+    });
+
+    function checkAllAnswered() {
+        const allAnswered = userChoices.every(choice => choice !== null);
+        document.getElementById('submitBtn').style.display = allAnswered ? 'block' : 'none';
+    }
+
+    function calculateResult() {
+        const scores = { E:0, S:0, T:0, J:0 };
+        userChoices.forEach(dim => {
+            if (dim === 'E' || dim === 'S' || dim === 'T' || dim === 'J') {
+                scores[dim]++;
+            }
+        });
+
+        const E = scores.E, I = 6 - scores.E;
+        const S = scores.S, N = 6 - scores.S;
+        const T = scores.T, F = 6 - scores.T;
+        const J = scores.J, P = 6 - scores.J;
+
+        const type = (E >= I ? 'E' : 'I') + (S >= N ? 'S' : 'N') + (T >= F ? 'T' : 'F') + (J >= P ? 'J' : 'P');
+
+        const result = results[type];
+        if (!result) {
+            alert("出现未知结果，请联系开发者。");
+            return;
+        }
+
+        // 隐藏题目，显示结果
+        document.getElementById('questions-container').style.display = 'none';
+        document.getElementById('submitBtn').style.display = 'none';
+        document.getElementById('resultSection').style.display = 'block';
+
+        document.getElementById('resultCharacter').textContent = result.character;
+        document.getElementById('resultType').textContent = type + ' 型NB动物人格';
+        document.getElementById('resultImage').src = result.image;
+        document.getElementById('resultRarity').textContent = result.rarity + ' ' + result.percentage;
+        document.getElementById('resultQuote').textContent = '“' + result.quote + '”';
+        document.getElementById('resultDescription').textContent = result.description;
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+</script>
+</body>
+</html>
